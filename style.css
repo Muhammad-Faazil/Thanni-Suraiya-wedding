@@ -994,12 +994,13 @@ body.locked .invitation-body {
   margin: 0 auto;
 }
 
-/* 14. RSVP Form (Directly on End Artwork without Outer Card) */
+/* 14. Closing Section (Over End Artwork Background) */
 .closing-container {
   background-image: url('assets/images/royal-grace-end-bg.jpg');
   background-position: center bottom;
   background-repeat: no-repeat;
   background-size: 100% auto;
+  padding-top: 3.5rem;
   padding-bottom: 5rem;
 }
 

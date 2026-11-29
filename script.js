@@ -558,8 +558,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5. Live Countdown Timer
   // ---------------------------------------------------------------------------
   const initCountdown = () => {
-    // 24 December 2026 at 11:30 AM IST (Asia/Kolkata)
-    const targetDate = new Date('2026-12-24T11:30:00+05:30').getTime();
+    // 26 December 2026 at 11:30 AM IST (Asia/Kolkata)
+    const targetDate = new Date('2026-12-26T11:30:00+05:30').getTime();
 
     const daysEl = document.getElementById('countDays');
     const hoursEl = document.getElementById('countHours');
@@ -600,100 +600,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------------------
   const saveCalendarBtn = document.getElementById('saveCalendarBtn');
   if (saveCalendarBtn) {
-    const title = encodeURIComponent("Wedding & Nikah of SAFA AAMINA & FAAZIL ABOOBAKER");
-    const details = encodeURIComponent("You are warmly invited to celebrate the Wedding and Nikah ceremony of SAFA AAMINA & FAAZIL ABOOBAKER at TMA Pai Conventional Centre, Mangalore.");
-    const location = encodeURIComponent("TMA Pai Conventional Centre, MG Road, Kodailbail, Mangaluru, Karnataka");
-    // 24 December 2026 11:30 AM IST (UTC+5:30) is 20261224T060000Z
-    const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=20261224T060000Z/20261224T110000Z&details=${details}&location=${location}`;
+    const title = encodeURIComponent("Wedding & Nikah of Thanveer Abbas & Suraiya Taslim");
+    const details = encodeURIComponent("You are warmly invited to celebrate the Wedding and Nikah ceremony of Thanveer Abbas & Suraiya Taslim at M S T Convention Hall.");
+    const location = encodeURIComponent("M S T Convention Hall, Santhe Pete, Hassan, Karnataka");
+    // 26 December 2026 11:30 AM to 2:30 PM IST (UTC+5:30) is 20261226T060000Z to 20261226T090000Z
+    const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=20261226T060000Z/20261226T090000Z&details=${details}&location=${location}`;
     saveCalendarBtn.setAttribute('href', gcalUrl);
     saveCalendarBtn.setAttribute('target', '_blank');
     saveCalendarBtn.setAttribute('rel', 'noopener noreferrer');
   }
-
-  // ---------------------------------------------------------------------------
-  // 7. Demo-Only In-Memory RSVP Form Handler
-  // ---------------------------------------------------------------------------
-  const initRsvpForm = () => {
-    const rsvpForm = document.getElementById('rsvpForm');
-    const rsvpConfirmation = document.getElementById('rsvpConfirmation');
-    const attendanceSelect = document.getElementById('attendanceSelect');
-    const guestCountGroup = document.getElementById('guestCountGroup');
-    const guestNameInput = document.getElementById('guestName');
-    const guestCountSelect = document.getElementById('guestCount');
-    const confirmHeading = document.getElementById('rsvpConfirmHeading');
-    const confirmMessage = document.getElementById('rsvpConfirmMessage');
-    const confirmDetails = document.getElementById('rsvpConfirmDetails');
-    const rsvpEditBtn = document.getElementById('rsvpEditBtn');
-
-    if (!rsvpForm) return;
-
-    // In-memory response storage for current session only (no API, no DB)
-    let sessionRsvpResponse = null;
-
-    // Toggle guest count field when declining
-    if (attendanceSelect && guestCountGroup) {
-      attendanceSelect.addEventListener('change', () => {
-        if (attendanceSelect.value === 'decline') {
-          guestCountGroup.style.display = 'none';
-        } else {
-          guestCountGroup.style.display = 'flex';
-        }
-      });
-    }
-
-    rsvpForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const name = (guestNameInput.value || '').trim();
-      const attendance = attendanceSelect.value;
-      const guests = guestCountSelect ? guestCountSelect.value : '1';
-      const message = (document.getElementById('guestMessage')?.value || '').trim();
-
-      if (!name) {
-        alert('Please enter your name.');
-        guestNameInput.focus();
-        return;
-      }
-      if (!attendance) {
-        alert('Please select whether you will be attending.');
-        attendanceSelect.focus();
-        return;
-      }
-
-      // Store in memory for current page session only
-      sessionRsvpResponse = {
-        name,
-        attendance,
-        guests: attendance === 'accept' ? guests : '0',
-        message,
-        timestamp: new Date().toISOString()
-      };
-
-      // Populate in-place confirmation message
-      if (attendance === 'accept') {
-        confirmHeading.textContent = `Thank you, ${name}!`;
-        confirmMessage.textContent = 'We look forward to celebrating with you.';
-        confirmDetails.style.display = 'inline-block';
-        confirmDetails.textContent = `Seats Reserved: ${guests} ${guests === '1' ? 'Guest' : 'Guests'}`;
-      } else {
-        confirmHeading.textContent = `Thank you, ${name}.`;
-        confirmMessage.textContent = 'Thank you for letting us know. You will be missed.';
-        confirmDetails.style.display = 'none';
-      }
-
-      // Transition smoothly to confirmation card
-      rsvpForm.style.display = 'none';
-      rsvpConfirmation.style.display = 'block';
-      rsvpConfirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-
-    if (rsvpEditBtn) {
-      rsvpEditBtn.addEventListener('click', () => {
-        rsvpConfirmation.style.display = 'none';
-        rsvpForm.style.display = 'flex';
-      });
-    }
-  };
-
-  initRsvpForm();
 });
