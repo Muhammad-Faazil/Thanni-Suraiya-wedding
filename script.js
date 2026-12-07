@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let hasRevealedHero = false;
   let hasUnlockedScroll = false;
   let hasCompletedVideo = false;
+  let hasUserScrolled = false;
 
   let accumulatedPlaybackMs = 0;
   let playbackSegmentStartTime = null;
@@ -88,6 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Safety checks: ensure hero text is revealed and scrolling unlocked
     revealHeroText();
     unlockPageScroll();
+
+    // Trigger subtle attention-grabbing pulse once opening animation completes
+    if (scrollIndicator && !hasUserScrolled) {
+      scrollIndicator.classList.add('attention');
+    }
 
     // Cleanly pause video on its final frame
     try {
@@ -175,6 +181,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sensible recovery behavior: ensure user is not permanently locked out if playback fails
     revealHeroText();
     unlockPageScroll();
+    if (scrollIndicator && !hasUserScrolled) {
+      scrollIndicator.classList.add('attention');
+    }
   };
 
   const startInvitation = () => {
@@ -317,14 +326,53 @@ document.addEventListener('DOMContentLoaded', () => {
     tapHint.addEventListener('keydown', handleKeyTrigger);
   }
 
-  // Clicking scroll indicator smoothly jumps to welcome section
-  scrollIndicator.addEventListener('click', (e) => {
-    e.stopPropagation();
-    window.scrollTo({
-      top: window.innerHeight,
-      behavior: 'smooth'
+  // Clicking or tapping scroll indicator smoothly jumps to the next section
+  if (scrollIndicator) {
+    const scrollToNextSection = (e) => {
+      e.stopPropagation();
+      if (!hasUnlockedScroll) return;
+
+      const nextSection = document.querySelector('.invitation-body') || document.querySelector('.welcome-section');
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+
+      if (nextSection) {
+        const targetTop = nextSection.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: targetTop,
+          behavior
+        });
+      } else {
+        window.scrollTo({
+          top: heroSection ? heroSection.offsetHeight : window.innerHeight,
+          behavior
+        });
+      }
+    };
+
+    scrollIndicator.addEventListener('click', scrollToNextSection);
+    scrollIndicator.addEventListener('touchend', (e) => {
+      e.stopPropagation();
     });
-  });
+    scrollIndicator.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.stopPropagation();
+      }
+    });
+  }
+
+  // Keep scroll indicator visible until the guest starts scrolling
+  const handleGuestScroll = () => {
+    if (hasUserScrolled || !hasUnlockedScroll) return;
+    if (window.scrollY > 20 || document.documentElement.scrollTop > 20) {
+      hasUserScrolled = true;
+      if (scrollIndicator) {
+        scrollIndicator.classList.add('scrolled-hidden');
+      }
+      window.removeEventListener('scroll', handleGuestScroll);
+    }
+  };
+  window.addEventListener('scroll', handleGuestScroll, { passive: true });
 
   // ---------------------------------------------------------------------------
   // 3. Background Music Controls
